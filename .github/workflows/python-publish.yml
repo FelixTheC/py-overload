@@ -74,12 +74,21 @@ jobs:
       with:
         python-version: ${{ needs.setup.outputs.python-version }}
     - name: Install uv
-      uses: astral-sh/setup-uv@v5
+      uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b
 
     - name: Build package
       run: |
         uv add twine
         uv build
+
+    - name: Scan project with Trivy
+      uses: aquasecurity/trivy-action@v0.36.0
+      with:
+        scan-type: 'fs'
+        scan-ref: './dist'
+        scanners: 'vuln,secret'
+        severity: 'HIGH,CRITICAL'
+        exit-code: '1'
 
     - name: Publish package distributions to PyPI
       uses: pypa/gh-action-pypi-publish@release/v1
